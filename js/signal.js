@@ -299,6 +299,7 @@
 			'</p>' +
 			'</header>' +
 			'<div class="signal-era-body">' +
+			'<div class="signal-era-copy">' +
 			(era.synopsisParagraphs || [])
 				.map(function (paragraph) {
 					return '<p class="signal-synopsis">' + renderSynopsis(era, paragraph) + '</p>';
@@ -318,6 +319,7 @@
 			'">' +
 			(receiptsOpen ? 'Hide saves and posts' : 'Show saves and posts') +
 			'</button>' +
+			'</div>' +
 			'<div class="signal-receipts' +
 			(receiptsOpen ? ' is-open' : '') +
 			'">' +
@@ -386,6 +388,15 @@
 
 		const search = document.getElementById('signal-search');
 		if (search && search.value !== current.query) search.value = current.query;
+
+		const count = document.getElementById('signal-count');
+		if (count && catalog) {
+			const view = deriveView(current, catalog);
+			const total = view.eras.reduce(function (sum, entry) {
+				return sum + entry.bookmarks.length + entry.milestones.length;
+			}, 0);
+			count.textContent = total === 1 ? '1 save or post' : total + ' saves and posts';
+		}
 	}
 
 	function renderRail(current, view) {
@@ -596,10 +607,10 @@
 	function onWheel(event) {
 		const rail = document.getElementById('signal-rail');
 		if (!rail) return;
-		const era = event.target.closest('.signal-era');
-		if (era) {
-			const canUp = era.scrollTop > 0;
-			const canDown = era.scrollTop + era.clientHeight < era.scrollHeight - 1;
+		const scroller = event.target.closest('.signal-era-copy, .signal-receipts, .signal-era');
+		if (scroller) {
+			const canUp = scroller.scrollTop > 0;
+			const canDown = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1;
 			if (event.deltaY < 0 && canUp) return;
 			if (event.deltaY > 0 && canDown) return;
 		}
