@@ -208,6 +208,10 @@
 	white-space: nowrap;
 }
 
+.signal-theme-pill {
+	flex: 0 0 auto;
+}
+
 .signal-theme-pill[aria-pressed='true'],
 .signal-source[aria-pressed='true'] {
 	border-color: var(--accent-cta);
