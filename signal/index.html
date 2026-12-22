@@ -2,7 +2,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<meta name="theme-color" content="#e6ebe8" />
 		<meta name="color-scheme" content="light" />
 		<title>Signal — Connor Barrett</title>
@@ -23,8 +23,8 @@
 		<link href="../css/normalize.css" rel="stylesheet" type="text/css" />
 		<link href="../css/webflow.css" rel="stylesheet" type="text/css" />
 		<link href="../css/connor-freelance-portfolio-23-24.webflow.css" rel="stylesheet" type="text/css" />
-		<link href="../css/light-theme.css?v=quote-mobile" rel="stylesheet" type="text/css" />
-		<link href="../css/signal.css" rel="stylesheet" type="text/css" />
+		<link href="../css/light-theme.css?v=signal-ux" rel="stylesheet" type="text/css" />
+		<link href="../css/signal.css?v=signal-ux" rel="stylesheet" type="text/css" />
 		<link href="https://fonts.googleapis.com" rel="preconnect" />
 		<link href="https://fonts.gstatic.com" rel="preconnect" crossorigin="anonymous" />
 		<script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js" type="text/javascript"></script>
@@ -53,18 +53,36 @@
 				</div>
 			</nav>
 
+			<div id="signal-era-pill" class="signal-era-pill" hidden>
+				<button type="button" class="signal-era-pill-btn" aria-haspopup="dialog" aria-controls="signal-era-sheet">
+					<span class="signal-era-pill-copy">
+						<span id="signal-era-pill-title" class="signal-era-pill-title"></span>
+						<span id="signal-era-pill-date" class="signal-era-pill-date"></span>
+					</span>
+					<span class="signal-era-pill-track" aria-hidden="true">
+						<span id="signal-era-pill-progress" class="signal-era-pill-progress"></span>
+					</span>
+				</button>
+			</div>
+
 			<header class="signal-hero">
 				<h1 class="heading-2 signal-title">Signal.</h1>
 				<p class="paragraph-2 signal-subtitle">
 					How AI is changing software and business, tracked through what I've saved and shipped.
 				</p>
+				<div class="signal-hero-meta">
+					<p id="signal-meta" class="signal-meta"></p>
+					<button type="button" id="signal-jump-latest" class="signal-jump-latest">Jump to latest →</button>
+				</div>
 				<p id="signal-status" class="signal-status" aria-live="polite">Loading the timeline…</p>
 				<div id="signal-momentum" class="signal-momentum"></div>
 				<form id="signal-filters" class="signal-filters">
-					<label class="signal-filter-label" for="signal-theme">Theme</label>
-					<select id="signal-theme" class="signal-theme">
-						<option value="">All themes</option>
-					</select>
+					<div
+						id="signal-theme-pills"
+						class="signal-theme-pills"
+						role="toolbar"
+						aria-label="Theme"
+					></div>
 					<div class="signal-sources" role="group" aria-label="Source">
 						<button type="button" class="signal-source" data-source="all" aria-pressed="true">All</button>
 						<button type="button" class="signal-source" data-source="bookmarks" aria-pressed="false">
@@ -81,13 +99,31 @@
 			</header>
 
 			<div id="signal-rail" class="signal-rail"></div>
-			<div id="signal-scrubber" class="signal-scrubber"></div>
+			<div id="signal-scrubber" class="signal-scrubber" hidden></div>
+
+			<div id="signal-preview" class="signal-preview" hidden role="tooltip"></div>
 
 			<div id="signal-drawer" class="signal-drawer" hidden>
 				<div class="signal-drawer-backdrop"></div>
 				<div class="signal-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="signal-drawer-title">
-					<button type="button" class="signal-drawer-close">Close</button>
+					<div class="signal-sheet-handle" aria-hidden="true"></div>
+					<div class="signal-drawer-toolbar">
+						<button type="button" class="signal-drawer-close">Close</button>
+						<div class="signal-drawer-step">
+							<button type="button" class="signal-drawer-prev" aria-label="Previous receipt">Prev</button>
+							<button type="button" class="signal-drawer-next" aria-label="Next receipt">Next</button>
+						</div>
+					</div>
 					<div id="signal-drawer-body"></div>
+				</div>
+			</div>
+
+			<div id="signal-era-sheet" class="signal-era-sheet" hidden>
+				<div class="signal-era-sheet-backdrop"></div>
+				<div class="signal-era-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="signal-era-sheet-title">
+					<div class="signal-sheet-handle" aria-hidden="true"></div>
+					<h2 id="signal-era-sheet-title" class="signal-era-sheet-title">Jump to an era</h2>
+					<div id="signal-era-sheet-list" class="signal-era-sheet-list"></div>
 				</div>
 			</div>
 
