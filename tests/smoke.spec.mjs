@@ -310,3 +310,78 @@ test('signal mobile timeline has five eras and no horizontal overflow', async ({
 
 	expect(errors, `console errors on /signal/ mobile:\n${errors.join('\n')}`).toEqual([]);
 });
+
+async function assertThemePillsReadable(page, label) {
+	await expect(page.locator('.signal-theme-pill')).toHaveCount(7);
+	await page.evaluate(() => document.fonts && document.fonts.ready);
+
+	const layout = await page.evaluate(() => {
+		const pills = [...document.querySelectorAll('.signal-theme-pill')];
+		const strip = document.querySelector('.signal-theme-pills');
+		return {
+			pageFits: document.documentElement.scrollWidth <= window.innerWidth + 1,
+			stripClientWidth: strip ? strip.clientWidth : 0,
+			stripScrollWidth: strip ? strip.scrollWidth : 0,
+			pills: pills.map((pill) => {
+				const rect = pill.getBoundingClientRect();
+				return {
+					label: pill.textContent.trim(),
+					scrollWidth: pill.scrollWidth,
+					clientWidth: pill.clientWidth,
+					left: rect.left,
+					right: rect.right,
+				};
+			}),
+		};
+	});
+
+	expect(layout.pageFits, `${label}: page should not scroll horizontally`).toBe(true);
+	expect(layout.pills.length, `${label}: expected seven theme pills`).toBe(7);
+
+	for (const pill of layout.pills) {
+		expect(
+			pill.scrollWidth,
+			`${label}: "${pill.label}" text should fit inside its button`
+		).toBeLessThanOrEqual(pill.clientWidth + 1);
+	}
+
+	for (let i = 0; i < layout.pills.length - 1; i += 1) {
+		expect(
+			layout.pills[i].right,
+			`${label}: "${layout.pills[i].label}" should not overlap "${layout.pills[i + 1].label}"`
+		).toBeLessThanOrEqual(layout.pills[i + 1].left);
+	}
+
+	return layout;
+}
+
+test('signal theme pills keep full labels without overlap', async ({ page }) => {
+	const errors = collectPageFaults(page);
+
+	for (const viewport of [
+		{ name: 'mobile', width: 390, height: 844 },
+		{ name: 'desktop', width: 1440, height: 900 },
+	]) {
+		await page.setViewportSize({ width: viewport.width, height: viewport.height });
+		const response = await page.goto('/signal/', { waitUntil: 'domcontentloaded' });
+		expect(response, `expected a response for /signal/ on ${viewport.name}`).toBeTruthy();
+		expect(response.status(), `/signal/ HTTP status on ${viewport.name}`).toBe(200);
+		await expect(page.getByRole('heading', { name: 'Signal.' })).toBeVisible();
+
+		const layout = await assertThemePillsReadable(page, viewport.name);
+
+		if (viewport.name === 'mobile') {
+			expect(
+				layout.stripScrollWidth,
+				'mobile theme strip should scroll horizontally'
+			).toBeGreaterThan(layout.stripClientWidth);
+
+			await page.locator('.signal-theme-pills').evaluate((strip) => {
+				strip.scrollLeft = strip.scrollWidth;
+			});
+			await assertThemePillsReadable(page, 'mobile after scrolling the theme strip');
+		}
+	}
+
+	expect(errors, `console errors on /signal/ theme pills:\n${errors.join('\n')}`).toEqual([]);
+});
