@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#e6ebe8" />
+		<meta name="color-scheme" content="light" />
+		<title>Signal — Connor Barrett</title>
+		<meta
+			name="description"
+			content="How AI is changing software and business, tracked through what I've saved and shipped."
+		/>
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content="Signal — Connor Barrett" />
+		<meta
+			property="og:description"
+			content="How AI is changing software and business, tracked through what I've saved and shipped."
+		/>
+		<meta property="og:image" content="https://flowconnor.dev/images/og-default.jpg" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:site" content="@bytesofconnor" />
+		<meta name="twitter:image" content="https://flowconnor.dev/images/og-default.jpg" />
+		<link href="../css/normalize.css" rel="stylesheet" type="text/css" />
+		<link href="../css/webflow.css" rel="stylesheet" type="text/css" />
+		<link href="../css/connor-freelance-portfolio-23-24.webflow.css" rel="stylesheet" type="text/css" />
+		<link href="../css/light-theme.css?v=quote-mobile" rel="stylesheet" type="text/css" />
+		<link href="../css/signal.css" rel="stylesheet" type="text/css" />
+		<link href="https://fonts.googleapis.com" rel="preconnect" />
+		<link href="https://fonts.gstatic.com" rel="preconnect" crossorigin="anonymous" />
+		<script src="https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js" type="text/javascript"></script>
+		<script type="text/javascript">
+			WebFont.load({
+				google: { families: ['Manrope:200,300,400,500'] },
+			});
+		</script>
+		<link href="../images/favicon.png" rel="shortcut icon" type="image/png" />
+		<link href="../images/favicon.png" rel="apple-touch-icon" />
+	</head>
+	<body class="body signal-page">
+		<div class="page-wrapper">
+			<nav class="navigation">
+				<div class="container navigation w-container">
+					<a href="../index.html" class="bio-nav-back">← Home</a>
+					<a href="../index.html" class="logo-link-block w-nav-brand" aria-label="Connor Barrett - Home">
+						<img src="../images/Logo.svg" loading="lazy" alt="Connor Barrett Logo" class="logo" />
+					</a>
+					<div class="nav-quote-wrapper" aria-live="polite">
+						<blockquote id="nav-quote" class="nav-quote">
+							<p id="nav-quote-text" class="nav-quote-text"></p>
+							<cite id="nav-quote-author" class="nav-quote-author"></cite>
+						</blockquote>
+					</div>
+				</div>
+			</nav>
+
+			<header class="signal-hero">
+				<h1 class="heading-2 signal-title">Signal.</h1>
+				<p class="paragraph-2 signal-subtitle">
+					How AI is changing software and business, tracked through what I've saved and shipped.
+				</p>
+				<p id="signal-status" class="signal-status" aria-live="polite">Loading the timeline…</p>
+				<div id="signal-momentum" class="signal-momentum"></div>
+				<form id="signal-filters" class="signal-filters">
+					<label class="signal-filter-label" for="signal-theme">Theme</label>
+					<select id="signal-theme" class="signal-theme">
+						<option value="">All themes</option>
+					</select>
+					<div class="signal-sources" role="group" aria-label="Source">
+						<button type="button" class="signal-source" data-source="all" aria-pressed="true">All</button>
+						<button type="button" class="signal-source" data-source="bookmarks" aria-pressed="false">
+							Bookmarks
+						</button>
+						<button type="button" class="signal-source" data-source="posts" aria-pressed="false">My Posts</button>
+					</div>
+					<div class="signal-search-wrap">
+						<label class="signal-filter-label" for="signal-search">Search</label>
+						<input id="signal-search" class="signal-search" type="search" placeholder="Search saves and posts" />
+					</div>
+					<p id="signal-count" class="signal-count" aria-live="polite"></p>
+				</form>
+			</header>
+
+			<div id="signal-rail" class="signal-rail"></div>
+			<div id="signal-scrubber" class="signal-scrubber"></div>
+
+			<div id="signal-drawer" class="signal-drawer" hidden>
+				<div class="signal-drawer-backdrop"></div>
+				<div class="signal-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="signal-drawer-title">
+					<button type="button" class="signal-drawer-close">Close</button>
+					<div id="signal-drawer-body"></div>
+				</div>
+			</div>
+
+			<footer class="signal-footer">
+				<p>Compiled from my X bookmarks and posts, updated automatically.</p>
+				<p id="signal-generated" class="signal-generated"></p>
+			</footer>
+			<noscript>
+				<p>This page needs JavaScript to show the timeline.</p>
+			</noscript>
+		</div>
+		<script src="../js/quotes.js" type="text/javascript"></script>
+		<script src="../js/signal.js" type="text/javascript"></script>
+		<script>
+			SiteSignal.boot();
+		</script>
+	</body>
+</html>
