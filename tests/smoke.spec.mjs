@@ -163,16 +163,25 @@ test('hero shows the current tagline', async ({ page }, testInfo) => {
 	expect(errors, `console errors on /#home-section:\n${errors.join('\n')}`).toEqual([]);
 });
 
-test('homepage has Signal link and teaser', async ({ page }, testInfo) => {
+test('homepage footer has subtle Signal and Biodiversity links', async ({ page }, testInfo) => {
 	const errors = collectPageFaults(page);
 	await page.goto('/', { waitUntil: 'domcontentloaded' });
 
-	await expect(page.locator('#signal-teaser a')).toHaveAttribute('href', 'signal/');
+	const footer = page.locator('.clean-footer');
+	await footer.scrollIntoViewIfNeeded();
+	await expect(footer.getByRole('link', { name: 'Signal' })).toHaveAttribute('href', 'signal/');
+	await expect(footer.locator('.footer-sloth')).toHaveAttribute('href', 'biodiversity.html');
+	await expect(page.locator('#signal-teaser')).toHaveCount(0);
 
 	if (testInfo.project.name === 'mobile') {
 		await page.getByRole('button', { name: 'Toggle Navigation Menu' }).click();
 		await expect(page.locator('.nav-menu').getByRole('link', { name: 'Signal.' })).toBeVisible();
 	}
+
+	const overflow = await page.evaluate(
+		() => document.documentElement.scrollWidth <= window.innerWidth + 1
+	);
+	expect(overflow, 'homepage should not scroll horizontally').toBe(true);
 
 	expect(errors, `console errors on /:\n${errors.join('\n')}`).toEqual([]);
 });
@@ -185,25 +194,72 @@ test('signal desktop timeline opens a citation and filters by theme', async ({ p
 	expect(response, 'expected a response for /signal/').toBeTruthy();
 	expect(response.status(), '/signal/ HTTP status').toBe(200);
 	await expect(page.getByRole('heading', { name: 'Signal.' })).toBeVisible();
+	await expect(page.locator('#signal-meta')).toContainText('5 eras');
+	await expect(page.locator('#signal-meta')).toContainText('94 receipts');
+	await expect(page.locator('#signal-jump-latest')).toBeVisible();
 	await expect(page.locator('.signal-era')).toHaveCount(5);
 	await expect(page.locator('#signal-rail')).toBeVisible();
 	await expect(page.locator('#signal-scrubber')).toBeVisible();
+	await expect(page.locator('.signal-scrubber-thumb')).toBeVisible();
+	await expect(page.locator('.signal-spine').first()).toBeVisible();
+	await expect(page.locator('.signal-theme-pill')).toHaveCount(7);
 
-	await page.locator('.signal-cite').first().click();
+	const cite = page.locator('.signal-cite').first();
+	await cite.hover();
+	await expect(page.locator('#signal-preview')).toBeVisible();
+	await expect(page.locator('#signal-preview')).toContainText('@');
+
+	await cite.click();
 	await expect(page.locator('#signal-drawer')).toBeVisible();
 	const xLink = page.locator('a.signal-drawer-x');
 	await expect(xLink).toBeVisible();
 	await expect(xLink).toHaveAttribute('href', /x\.com/);
+	await expect(page).toHaveURL(/item=/);
 
 	await page.locator('.signal-drawer-close').click();
 	await expect(page.locator('#signal-drawer')).toBeHidden();
 
-	const before = await page.locator('.signal-item').count();
-	await page.locator('#signal-theme').selectOption('business-impact');
-	await expect.poll(async () => page.locator('.signal-item').count()).toBeLessThan(before);
-	expect(await page.locator('.signal-item').count()).toBeGreaterThan(0);
+	const before = await page.locator('.signal-item, .signal-spine-item').count();
+	await page.locator('.signal-momentum-bar[data-theme="business-impact"]').first().click();
+	await expect(page.locator('#signal-momentum')).toHaveClass(/is-filtered/);
+	await expect.poll(async () => page.locator('.signal-item, .signal-spine-item').count()).toBeLessThan(before);
+	expect(await page.locator('.signal-item, .signal-spine-item').count()).toBeGreaterThan(0);
+
+	await page.locator('.signal-theme-pill[data-theme="business-impact"]').click();
+	await expect(page.locator('#signal-momentum')).not.toHaveClass(/is-filtered/);
+
+	await page.keyboard.press('ArrowRight');
+	await expect(page).toHaveURL(/#era-2/);
+
+	await page.keyboard.press('/');
+	await expect(page.locator('#signal-search')).toBeFocused();
+	await page.keyboard.press('Escape');
+	await page.locator('#signal-search').blur();
+	await page.locator('.signal-cite').first().click();
+	await expect(page.locator('#signal-drawer')).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#signal-drawer')).toBeHidden();
 
 	expect(errors, `console errors on /signal/:\n${errors.join('\n')}`).toEqual([]);
+});
+
+test('signal deep links open era and receipt', async ({ page }) => {
+	const errors = collectPageFaults(page);
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/signal/?item=2108589088139886769#era-1', { waitUntil: 'domcontentloaded' });
+	await expect(page.locator('#signal-drawer')).toBeVisible();
+	await expect(page.locator('#signal-drawer-title')).toContainText('plannotator');
+	await expect(page.locator('.signal-key-moment')).toBeVisible();
+	await expect(page.locator('.signal-era[data-era-id="era-1"]')).toBeVisible();
+
+	await page.goto('/signal/#era-3', { waitUntil: 'domcontentloaded' });
+	await expect(page.locator('.signal-era[data-era-id="era-3"]')).toBeVisible();
+	await expect(page.locator('.signal-momentum-era[data-era-id="era-3"]')).toHaveAttribute(
+		'aria-current',
+		'true'
+	);
+
+	expect(errors, `console errors on /signal/ deep links:\n${errors.join('\n')}`).toEqual([]);
 });
 
 test('signal mobile timeline has five eras and no horizontal overflow', async ({ page }) => {
@@ -216,24 +272,41 @@ test('signal mobile timeline has five eras and no horizontal overflow', async ({
 	await expect(page.getByRole('heading', { name: 'Signal.' })).toBeVisible();
 	await expect(page.locator('.signal-era')).toHaveCount(5);
 	await expect(page.locator('#signal-scrubber')).toBeHidden();
+	await expect(page.locator('.signal-theme-pill')).toHaveCount(7);
+	await expect(page.locator('.signal-theme-pill').first()).toBeVisible();
 
 	const overflow = await page.evaluate(
 		() => document.documentElement.scrollWidth <= window.innerWidth + 1
 	);
 	expect(overflow, 'mobile page should not scroll horizontally').toBe(true);
 
+	await page.locator('.signal-era').nth(1).scrollIntoViewIfNeeded();
+	await expect(page.locator('#signal-era-pill')).toBeVisible();
+	await page.locator('.signal-era-pill-btn').click();
+	await expect(page.locator('#signal-era-sheet')).toBeVisible();
+	await page.locator('.signal-era-sheet-item[data-era-id="era-4"]').click();
+	await expect(page.locator('#signal-era-sheet')).toBeHidden();
+	await expect(page).toHaveURL(/#era-4/);
+
 	const receipts = page.locator('.signal-receipts-toggle').first();
-	if (await receipts.isVisible()) {
-		await receipts.click();
-	}
+	await page.locator('.signal-era').first().scrollIntoViewIfNeeded();
+	await expect(receipts).toBeVisible();
+	await expect(receipts).toContainText('saved post');
+	await receipts.click();
 	const cite = page.locator('.signal-cite').first();
-	if (await cite.isVisible()) {
-		await cite.click();
-	} else {
-		await page.locator('.signal-item').first().click();
-	}
+	await cite.click();
 	await expect(page.locator('#signal-drawer')).toBeVisible();
+	await expect(page.locator('.signal-sheet-handle').first()).toBeVisible();
 	await expect(page.locator('a.signal-drawer-x')).toHaveAttribute('href', /x\.com/);
+	await page.locator('.signal-drawer-next').click();
+	await expect(page.locator('#signal-drawer')).toBeVisible();
+
+	const overflowAfter = await page.evaluate(
+		() => document.documentElement.scrollWidth <= window.innerWidth + 1
+	);
+	expect(overflowAfter, 'mobile page should not scroll horizontally after opening a receipt').toBe(
+		true
+	);
 
 	expect(errors, `console errors on /signal/ mobile:\n${errors.join('\n')}`).toEqual([]);
 });
