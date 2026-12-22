@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build-posts.mjs",
-    "lint": "node --check scripts/build-posts.mjs js/blog.js js/quotes.js js/pixel-field.js tests/smoke.spec.mjs playwright.config.mjs",
+    "lint": "node --check scripts/build-posts.mjs js/blog.js js/quotes.js js/pixel-field.js js/signal.js tests/smoke.spec.mjs playwright.config.mjs",
     "test:smoke": "playwright test"
   },
   "dependencies": {
